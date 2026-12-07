@@ -60,6 +60,31 @@
   .segs span { height: 14px; background: var(--pink-soft); }
   .segs span.used { background: var(--ink); }
 
+  /* progress + report card */
+  .pink { background: var(--pink); color: #fff; padding: calc(26px + env(safe-area-inset-top)) 24px 22px; }
+  .pink .kicker { color: #fff; }
+  .pink h1 { margin: 6px 0 2px; font-size: 28px; font-weight: 800; line-height: 1.2; }
+  .pink p { margin: 0; font-size: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+  .stats b { display: block; font-family: Archivo, sans-serif; font-weight: 900; font-size: 34px; line-height: 1; }
+  .stats span { font-size: 12px; }
+  .back { background: none; border: 0; color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; padding: 0 0 10px; }
+  .pad { padding: 18px 24px 0; }
+  .ebar { display: grid; gap: 6px; align-items: end; height: 56px; margin-top: 8px; }
+  .ebar div { border-radius: 6px 6px 0 0; min-height: 6px; }
+  .escale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .up { color: #1F7A4D; font-weight: 600; } .down { color: var(--muted); font-weight: 600; }
+  .row b { font-weight: 600; }
+  .dark-card { margin: 18px 24px 0; background: var(--ink); color: #fff; padding: 16px; border-radius: 16px; }
+  .dark-card .t { font-size: 13px; color: var(--pink-soft); font-weight: 600; }
+  .dark-card p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; }
+  .goals { margin: 6px 0 0; padding-left: 20px; font-size: 15px; line-height: 1.7; }
+  .bookbtn { display: flex; justify-content: space-between; align-items: center; width: 100%; background: none; border: 0; border-bottom: 1px solid var(--rule);
+    padding: 12px 0; font-family: inherit; font-size: 16px; color: var(--ink); text-align: left; min-height: 48px; }
+  .bookbtn b { font-weight: 800; }
+  .bookbtn span { color: var(--pink); font-weight: 800; }
+  .feel { font-size: 26px; letter-spacing: 2px; }
+
   /* link page (dark) */
   .link { min-height: 100vh; padding: calc(40px + env(safe-area-inset-top)) 28px 32px; display: flex; flex-direction: column; gap: 18px; }
   .link h1 { margin: 40px 0 0; font-size: 34px; font-weight: 800; line-height: 1.25; }
@@ -98,7 +123,9 @@
 <script>
 (function () {
   var C = window.WMC_CONFIG || {};
-  var S = { tab: 'home', home: null, pkg: null, busy: false, err: '' };
+  var S = { tab: 'home', home: null, pkg: null, prog: null, book: null, books: {}, busy: false, err: '' };
+  var MONTH_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+  var ECOL = ['#F3A9CE', '#EE6FAD', '#EE6FAD', '#E8107F', '#111111'];
   var app = document.getElementById('app');
   var MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   var DOW = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
@@ -109,6 +136,7 @@
     LINE_OTHER_MEMBER: 'บัญชีไลน์นี้ผูกกับสมาชิกคนอื่นอยู่แล้ว ทักแอดมินได้เลย',
     LINE_CLOSED: 'คลับยังไม่เปิดให้บัญชีนี้ใช้งาน',
     LINE_NOT_LINKED: 'ยังไม่ได้ผูกบัญชี',
+    LINE_NO_BOOK: 'สมุดพกเล่มนี้ยังไม่ออก',
     UNAUTHORIZED: 'ยืนยันตัวตนกับไลน์ไม่สำเร็จ ปิดแล้วเปิดแอปใหม่อีกครั้ง',
     BUSY: 'ระบบกำลังยุ่ง ลองใหม่อีกครั้ง'
   };
@@ -123,6 +151,19 @@
   function parts(ymd) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || ''); return m ? { y: +m[1], m: +m[2], d: +m[3], w: new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay() } : null; }
   function dayTh(ymd) { var p = parts(ymd); return p ? DOW[p.w] + ' ' + p.d + ' ' + MON[p.m - 1] : ''; }
   function dateTh(ymd) { var p = parts(ymd); return p ? p.d + ' ' + MON[p.m - 1] + ' ' + p.y : ''; }
+  function monthTh(ym) { var m = /^(\d{4})-(\d{2})$/.exec(ym || ''); return m ? MONTH_FULL[+m[2] - 1] + ' ' + m[1] : ''; }
+  function shortTh(ymd) { var p = parts(ymd); return p ? p.d + ' ' + MON[p.m - 1] : ''; }
+  function energyBars(list) {
+    if (!list.length) return '';
+    return '<div class="ebar" role="img" aria-label="พลังแต่ละครั้ง" style="grid-template-columns:repeat(' + Math.max(list.length, 4) + ',minmax(0,1fr))">' +
+      list.map(function (e) { var l = e.level || e.energy || 0; return '<div style="height:' + (l ? l * 20 : 8) + '%;background:' + (l ? ECOL[l - 1] : 'var(--rule)') + '"></div>'; }).join('') +
+      '</div><div class="escale"><span>อ่อม</span><span>เนือย</span><span>ดีด</span></div>';
+  }
+  function moveRow(m) {
+    var change = m.from === null ? '<span class="down">ครั้งแรก</span>' : m.pct ? '<span class="' + (m.pct > 0 ? 'up' : 'down') + '">' + (m.pct > 0 ? '▲ ' : '▼ ') + Math.abs(m.pct) + '%</span>' : '<span class="down">เท่าเดิม</span>';
+    return '<div class="row"><span>' + (m.benchmark ? '⭐ ' : '') + esc(m.name) + '<small>' + (m.from === null ? '' : esc(m.from) + ' → ') + esc(m.to) + ' ' + esc(m.unit) + '</small>' +
+      (m.meaning ? '<small style="color:var(--body)">→ ' + esc(m.meaning) + '</small>' : '') + '</span>' + change + '</div>';
+  }
   function errText(e) { return ERR[e && e.message] || ERR[e && e.code] || 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง'; }
   function withText(list) { return list && list.length ? 'เทรนกับ ' + list.join(' + ') : 'เทรนเดี่ยว'; }
 
@@ -149,7 +190,7 @@
     document.getElementById('nav').hidden = true;
     show('<div class="link">' +
       '<div class="brand">WANNA MOVE <span>CLUB</span></div>' +
-      '<h1>ยินดีต้อนรับ<br>เข้าสู่ WannaMove Club</h1>' +
+      '<h1>ยินดีต้อนรับ<br>เข้าคลับ</h1>' +
       '<p>ใส่รหัส 6 หลักที่แอดมินส่งให้ ครั้งเดียวพอ แล้วจะเห็นนัดและครั้งที่เหลือของตัวเอง</p>' +
       '<label for="code">รหัสผูกบัญชี</label>' +
       '<input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="เช่น 482915">' +
@@ -245,9 +286,84 @@
     show(html);
   }
 
+  // ---------- progress (7 days) ----------
+  function renderProgress() {
+    if (S.book) return renderBook();
+    if (!S.prog) {
+      loading();
+      api('progress').then(function (d) { S.prog = d; if (S.tab === 'progress') render(); }, function (e) { fatal(errText(e)); });
+      return;
+    }
+    var w = S.prog, n = w.sessions.length;
+    var html = '<div class="pink"><span class="kicker">MY PROGRESS · 7 วันล่าสุด</span><h1>' + esc(shortTh(w.fromDate)) + ' – ' + esc(shortTh(w.toDate)) + '</h1>' +
+      '<p>Move your way. Grow at your pace.</p><div class="stats">' +
+      '<div><b>' + n + '</b><span>ครั้งที่มาเทรน</span></div>' +
+      '<div><b>' + w.moves.filter(function (m) { return m.trend === 'up'; }).length + '</b><span>ท่าที่ทำได้ดีขึ้น</span></div>' +
+      '<div><b>' + w.moves.length + '</b><span>ท่าที่ฝึก</span></div></div></div>';
+    if (!n) {
+      html += '<div class="pad"><div class="next-when">7 วันนี้ยังไม่ได้มาเทรน</div><div class="next-who">ไม่เป็นไรนะ ทักโค้ชบิวนัดวันที่สะดวกได้เลย</div></div>';
+    } else {
+      html += '<div class="pad"><div class="label">Energy Bar · พลังแต่ละครั้ง</div>' + energyBars(w.sessions.slice().reverse()) + '</div>';
+      html += '<div class="sec" style="padding-top:12px"><div class="label">ครั้งที่มาเทรน</div>';
+      w.sessions.forEach(function (x) {
+        html += '<div class="row"><span>' + esc(dayTh(x.date)) + ' · ' + esc(x.time) + (x.feelText ? '<small>' + esc(x.feelText) + '</small>' : '') + '</span><span class="r">' + esc(x.energyLabel ? 'พลัง ' + x.energyLabel : '') + '</span></div>';
+      });
+      html += '</div>';
+      if (w.moves.length) {
+        html += '<div class="sec" style="padding-top:12px"><div class="label">ท่าที่ฝึก · เทียบกับก่อนหน้า</div>';
+        w.moves.forEach(function (m) { html += moveRow(m); });
+        html += '</div>';
+      }
+    }
+    if (w.nextBook) {
+      html += '<div class="dark-card"><span class="tag" style="margin:0 0 8px">เต็มเล่ม เต็มเดือน</span>' +
+        '<div style="font-size:18px;font-weight:800">สมุดพก' + esc(monthTh(w.nextBook.month)) + '</div>' +
+        '<p>ข้อความจากโค้ช เป้าหมาย และพัฒนาการทั้งเดือน ออกวันที่ ' + esc(dateTh(w.nextBook.releaseDate)) + '</p></div>';
+    }
+    html += '<div class="sec" style="border-top:0"><div class="label">สมุดพกของฉัน</div>';
+    if (!w.books.length) html += '<div class="empty">ยังไม่มีเล่มที่ออกแล้ว</div>';
+    w.books.forEach(function (b) {
+      html += '<button class="bookbtn" data-m="' + esc(b.month) + '"><b>' + esc(monthTh(b.month)) + '</b><span>เปิดดู ›</span></button>';
+    });
+    html += '</div>';
+    show(html);
+    Array.prototype.forEach.call(document.querySelectorAll('.bookbtn'), function (b) {
+      b.addEventListener('click', function () { S.book = b.getAttribute('data-m'); render(); window.scrollTo(0, 0); });
+    });
+  }
+
+  // ---------- one report card ----------
+  function renderBook() {
+    var month = S.book, r = S.books[month];
+    if (!r) {
+      loading();
+      api('book', { month: month }).then(function (d) { S.books[month] = d; if (S.book === month) render(); },
+        function (e) { S.book = null; fatal(errText(e)); });
+      return;
+    }
+    var html = '<div class="pink"><button class="back" id="back">‹ กลับ</button><br><span class="kicker">สมุดพก · MY PROGRESS PASSPORT</span>' +
+      '<h1>' + esc(monthTh(r.month)) + '</h1><p>คุณ' + esc(r.name) + (r.code ? ' · ' + esc(r.code) : '') + '</p><div class="stats">' +
+      '<div><b>' + esc(r.sessionsDone) + '</b><span>ครั้งที่มาเทรน</span></div>' +
+      '<div><b style="font-size:26px;line-height:1.3">' + esc(r.energyLabel || '—') + '</b><span>พลังเฉลี่ย</span></div>' +
+      '<div><b>' + r.strength.filter(function (x) { return x.pct > 0; }).length + '</b><span>ท่าที่แข็งแรงขึ้น</span></div></div></div>';
+    if (r.energy.length) html += '<div class="pad"><div class="label">Energy Bar · พลังแต่ละครั้ง</div>' + energyBars(r.energy) + '</div>';
+    if (r.feel) html += '<div class="sec" style="padding-top:12px"><div class="label">เทรนแล้วรู้สึกยังไง</div><div class="feel">' + esc(r.feel.emojis) + '</div><div style="font-weight:600">' + esc(r.feel.line) + '</div></div>';
+    if (r.strength.length) {
+      html += '<div class="sec" style="padding-top:12px"><div class="label">แข็งแรงขึ้นเท่าไหร่</div>';
+      r.strength.forEach(function (x) { html += moveRow({ name: x.name, benchmark: x.benchmark, from: x.from, to: x.to, unit: x.unit, pct: x.pct, meaning: x.meaning }); });
+      html += '</div>';
+    }
+    if (r.coachMessage) html += '<div class="dark-card"><div class="t">ข้อความจากโค้ชบิว</div><p>' + esc(r.coachMessage) + '</p></div>';
+    if (r.goalsThisMonth.length) html += '<div class="pad"><div class="label">เป้าหมายที่ตั้งไว้เดือนนี้</div><ol class="goals">' + r.goalsThisMonth.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ol></div>';
+    if (r.goalsNextMonth.length) html += '<div class="pad"><div class="label">เป้าหมาย' + esc(monthTh(r.nextMonth).split(' ')[0]) + '</div><ol class="goals">' + r.goalsNextMonth.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ol></div>';
+    html += '<p class="note">WannaBew365 · สมุดพกนี้สำหรับคุณ' + esc(r.name) + ' เท่านั้น</p>';
+    show(html);
+    document.getElementById('back').addEventListener('click', function () { S.book = null; render(); window.scrollTo(0, 0); });
+  }
+
   // ---------- nav ----------
   function renderNav() {
-    var tabs = [['home', 'Home', true], ['package', 'แพ็กเกจ', true], ['progress', 'Progress', false], ['club', 'Club', false]];
+    var tabs = [['home', 'Home', true], ['package', 'แพ็กเกจ', true], ['progress', 'Progress', true], ['club', 'Club', false]];
     document.getElementById('nav').hidden = false;
     document.getElementById('navin').innerHTML = tabs.map(function (t) {
       return '<button data-t="' + t[0] + '"' + (t[2] ? '' : ' disabled') + ' class="' + (S.tab === t[0] ? 'on' : '') + '"' +
@@ -258,12 +374,12 @@
       b.addEventListener('click', function () { go(b.getAttribute('data-t')); });
     });
   }
-  function go(tab) { S.tab = tab; render(); window.scrollTo(0, 0); }
+  function go(tab) { S.tab = tab; S.book = null; render(); window.scrollTo(0, 0); }
 
   function render() {
     if (!S.home) return renderLink();
     renderNav();
-    if (S.tab === 'package') renderPackage(); else renderHome();
+    if (S.tab === 'package') renderPackage(); else if (S.tab === 'progress') renderProgress(); else renderHome();
   }
 
   // ---------- start ----------

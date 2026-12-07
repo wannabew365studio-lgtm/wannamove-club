@@ -168,15 +168,36 @@
   function withText(list) { return list && list.length ? 'เทรนกับ ' + list.join(' + ') : 'เทรนเดี่ยว'; }
 
   function api(action, payload) {
-    var token = liff.getIDToken();
-    if (!token) return Promise.reject({ code: 'UNAUTHORIZED' });
+    var token = freshToken();
+    if (!token) return relogin() ? new Promise(function () {}) : Promise.reject({ code: 'UNAUTHORIZED' }); // goes to LINE login and comes back
     return fetch(C.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ member: true, action: action, idToken: token, payload: payload || {} }) })
       .then(function (r) { return r.json(); })
-      .then(function (res) { if (res && res.ok) return res.data; throw (res && res.error) || { code: 'UNKNOWN' }; },
+      .then(function (res) {
+        if (res && res.ok) return res.data;
+        if (res && res.error && res.error.code === 'UNAUTHORIZED' && relogin()) return new Promise(function () {});
+        throw (res && res.error) || { code: 'UNKNOWN' };
+      },
         function (e) { throw e && e.code ? e : { code: 'NETWORK' }; });
   }
 
+  // LINE ID tokens last about an hour. A page reopened later (recent tab, back button) still holds
+  // the old one, so get a new one by signing in again - once; a second failure shows the error.
+  function freshToken() {
+    var d = null;
+    try { d = liff.getDecodedIDToken(); } catch (e) { d = null; }
+    if (!d || !d.exp || d.exp * 1000 < Date.now() + 60000) return null;
+    return liff.getIDToken();
+  }
+  function relogin() {
+    var key = 'wmc_relogin_at', last = 0;
+    try { last = Number(sessionStorage.getItem(key) || 0); } catch (e) { last = 0; }
+    if (Date.now() - last < 120000) return false; // tried a moment ago: stop and show the error
+    try { sessionStorage.setItem(key, String(Date.now())); } catch (e) { /* private mode: try once anyway */ }
+    try { liff.logout(); } catch (e) { /* ignore */ }
+    liff.login({ redirectUri: location.href.split('#')[0] });
+    return true;
+  }
   function show(html, dark) { document.body.className = dark ? 'dark' : ''; app.innerHTML = html; }
   function loading() { show('<div class="center"><div class="spin"></div><div class="label">กำลังโหลด…</div></div>'); }
   function fatal(text) {

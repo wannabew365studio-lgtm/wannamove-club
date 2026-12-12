@@ -6,18 +6,18 @@
 <meta name="theme-color" content="#111111">
 <title>Wanna Move Club</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&family=Archivo:wght@800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;800;900&display=swap" rel="stylesheet"> <!-- v3.52: Kanit -->
 <style>
   :root { --pink: #E8107F; --pink-soft: #F3A9CE; --ink: #111111; --paper: #F7F4F1; --neon: #C6F432; --muted: #5E575C; --body: #3D373B; --rule: #E2DCDF; }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--paper); color: var(--ink); }
-  body { font-family: 'Noto Sans Thai', sans-serif; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  body { font-family: 'Kanit', sans-serif; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased;
     padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   body.dark { background: var(--ink); color: #fff; padding-bottom: 0; }
   .wrap { max-width: 480px; margin: 0 auto; }
-  .brand { font-family: Archivo, sans-serif; font-weight: 900; font-size: 15px; letter-spacing: .08em; }
+  .brand { font-family: 'Kanit', sans-serif; font-weight: 900; font-size: 15px; letter-spacing: .08em; }
   .brand span { color: var(--pink); }
-  .num { font-family: Archivo, sans-serif; font-weight: 900; }
+  .num { font-family: 'Kanit', sans-serif; font-weight: 900; }
   .label { font-size: 13px; color: var(--muted); font-weight: 600; }
   a { color: inherit; text-decoration: none; }
 
@@ -27,6 +27,11 @@
   .top .code { font-size: 12px; color: #C9C3C7; }
   .top h1 { margin: 18px 0 4px; font-size: 30px; font-weight: 800; line-height: 1.2; }
   .top p { margin: 0; font-size: 14px; color: #D9D4D7; }
+  /* v3.52: Coach Bew waves from the top block (legs clipped by the block) */
+  .top.has-coach { position: relative; overflow: hidden; }
+  .top.has-coach h1, .top.has-coach p { padding-right: 104px; }
+  .top .coach { position: absolute; right: 12px; top: calc(52px + env(safe-area-inset-top)); width: 104px; height: auto; pointer-events: none; }
+  .welcome-coach { display: block; width: 46%; max-width: 190px; height: auto; margin: 8px auto 0; }
 
   /* sessions left */
   .left { padding: 22px 24px 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
@@ -50,7 +55,7 @@
 
   /* package page */
   .head { padding: calc(26px + env(safe-area-inset-top)) 24px 0; }
-  .kicker { font-family: Archivo, sans-serif; font-weight: 900; font-size: 13px; letter-spacing: .08em; color: var(--pink); }
+  .kicker { font-family: 'Kanit', sans-serif; font-weight: 900; font-size: 13px; letter-spacing: .08em; color: var(--pink); }
   .head h1 { margin: 6px 0 2px; font-size: 28px; font-weight: 800; line-height: 1.25; }
   .head p { margin: 0; font-size: 14px; color: var(--muted); }
   .meter { margin: 22px 24px 0; display: flex; align-items: flex-end; gap: 16px; }
@@ -66,7 +71,7 @@
   .pink h1 { margin: 6px 0 2px; font-size: 28px; font-weight: 800; line-height: 1.2; }
   .pink p { margin: 0; font-size: 14px; }
   .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
-  .stats b { display: block; font-family: Archivo, sans-serif; font-weight: 900; font-size: 34px; line-height: 1; }
+  .stats b { display: block; font-family: 'Kanit', sans-serif; font-weight: 900; font-size: 34px; line-height: 1; }
   .stats span { font-size: 12px; }
   .back { background: none; border: 0; color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; padding: 0 0 10px; }
   .pad { padding: 18px 24px 0; }
@@ -98,7 +103,7 @@
   .link p { margin: 0; font-size: 16px; color: #D9D4D7; line-height: 1.55; }
   .link label { margin-top: 18px; font-size: 14px; font-weight: 600; color: var(--pink-soft); }
   .link input { height: 64px; border-radius: 16px; border: 2px solid var(--muted); background: #1E1B1F; color: #fff;
-    font-family: Archivo, sans-serif; font-size: 30px; letter-spacing: .3em; text-align: center; outline: none; width: 100%; }
+    font-family: 'Kanit', sans-serif; font-size: 30px; letter-spacing: .3em; text-align: center; outline: none; width: 100%; }
   .link input:focus { border-color: var(--pink); }
   .link input::placeholder { color: #6E676B; letter-spacing: .1em; font-size: 22px; }
   .btn { height: 56px; border: 0; border-radius: 999px; background: var(--pink); color: #fff; font-family: inherit; font-weight: 800; font-size: 17px; width: 100%; }
@@ -237,21 +242,40 @@
     show('<div class="link">' +
       '<div class="brand">WANNA MOVE <span>CLUB</span></div>' +
       '<h1>ยินดีต้อนรับ<br>เข้าคลับ</h1>' +
-      '<p>ใส่รหัส 6 หลักที่แอดมินส่งให้ ครั้งเดียวพอ แล้วจะเห็นนัดและครั้งที่เหลือของตัวเอง</p>' +
+      '<p>ใส่รหัส 8 หลักที่แอดมินส่งให้ ครั้งเดียวพอ แล้วจะเห็นนัดและครั้งที่เหลือของตัวเอง</p>' +
       '<label for="code">รหัสผูกบัญชี</label>' +
-      '<input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="เช่น 482915">' +
+      '<input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="เช่น 48291537">' +
       '<button class="btn" id="go" disabled>เข้าคลับ</button>' +
       '<div class="err" id="err" role="alert">' + esc(S.err) + '</div>' +
       '<div class="small">รหัสใช้ได้ครั้งเดียว · ผูกแล้วระบบรู้จักบัญชีไลน์นี้ ไม่ต้องใส่อีก · ข้อมูลของคุณเห็นได้เฉพาะคุณ โค้ช และแอดมิน</div>' +
       '<div class="tagline">You don\'t have to be fit to belong.<br><span>You just have to wanna move.</span></div>' +
       '</div>', true);
     var input = document.getElementById('code'), go = document.getElementById('go');
-    input.addEventListener('input', function () { input.value = input.value.replace(/\D/g, '').slice(0, 6); go.disabled = input.value.length !== 6 || S.busy; });
+    input.addEventListener('input', function () { input.value = input.value.replace(/\D/g, '').slice(0, 8); go.disabled = (input.value.length !== 8 && input.value.length !== 6) || S.busy; }); // v3.52: 8 digits (6 = older codes)
     go.addEventListener('click', function () {
       S.busy = true; go.disabled = true; go.textContent = 'กำลังเข้าคลับ…'; document.getElementById('err').textContent = '';
-      api('link', { code: input.value }).then(function (d) { S.busy = false; S.err = ''; S.home = d.home; S.tab = 'home'; render(); },
+      api('link', { code: input.value }).then(function (d) { S.busy = false; S.err = ''; S.home = d.home; S.tab = 'home'; renderWelcome(); }, // v3.52: welcome once, then home
         function (e) { S.busy = false; S.err = errText(e); renderLink(); });
     });
+  }
+
+  // v3.52: Coach Bew picture (WebP, PNG for old phones)
+  function coachImg(cls, alt) {
+    return '<picture><source srcset="img/coach_wave.webp" type="image/webp"><img class="' + cls + '" src="img/coach_wave.png" alt="' + esc(alt) + '" width="186" height="480"></picture>';
+  }
+  // v3.52: shown once, right after the code is accepted
+  function renderWelcome() {
+    document.getElementById('nav').hidden = true;
+    var name = S.home && S.home.name ? S.home.name : '';
+    show('<div class="link">' +
+      '<div class="brand">WANNA MOVE <span>CLUB</span></div>' +
+      coachImg('welcome-coach', 'โค้ชบิวโบกมือต้อนรับ') +
+      '<h1 style="margin-top:4px">ยินดีต้อนรับเข้าคลับ' + (name ? '<br>' + esc(name) : '') + '</h1>' +
+      '<p>ผูกบัญชีเรียบร้อยแล้ว ครั้งหน้าเปิดแอปจะเห็นนัดและครั้งที่เหลือของตัวเองทันที</p>' +
+      '<button class="btn" id="goHome">ไปหน้าแรก</button>' +
+      '<div class="tagline">You don\'t have to be fit to belong.<br><span>You just have to wanna move.</span></div>' +
+      '</div>', true);
+    document.getElementById('goHome').addEventListener('click', function () { render(); window.scrollTo(0, 0); });
   }
 
   // ---------- home ----------
@@ -260,8 +284,8 @@
     var sub = [];
     if (h.pkg && h.pkg.sharedWith.length) sub.push('ใช้ร่วมกับ ' + h.pkg.sharedWith.join(' + '));
     sub.push('ไม่มีวันหมดอายุ');
-    var html = '<div class="top"><div class="bar"><span class="brand">WANNA MOVE <span>CLUB</span></span><span class="code">' + esc(h.code) + '</span></div>' +
-      '<h1>สวัสดี ' + esc(h.name) + '</h1><p>' + esc(TAG) + '</p></div>' +
+    var html = '<div class="top has-coach"><div class="bar"><span class="brand">WANNA MOVE <span>CLUB</span></span><span class="code">' + esc(h.code) + '</span></div>' +
+      '<h1>สวัสดี ' + esc(h.name) + '</h1><p>' + esc(TAG) + '</p>' + coachImg('coach', 'โค้ชบิวโบกมือทักทาย') + '</div>' +
       '<div class="left"><div><div class="label">ครั้งที่เหลือ' + (h.pkg ? ' · ' + esc(h.pkg.name) : '') + '</div>' +
       '<div class="big num">' + esc(h.balance) + '</div><div class="sub">' + esc(sub.join(' · ')) + '</div>' +
       (h.pendingPayment && h.balance <= 0 ? '<div class="tag">รอแอดมินตรวจสลิป</div>' : '') +

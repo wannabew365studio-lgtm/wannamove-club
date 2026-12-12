@@ -456,7 +456,10 @@
   // ---------- start ----------
   if (!C.API_URL || C.API_URL.indexOf('/exec') < 0) return fatal('ยังไม่ได้ตั้งค่า API_URL ใน config.js');
   var pub = /[?&]pub=1\b/.test(location.search) || /pub%3D1/.test(location.search);
-  liff.init({ liffId: pub ? C.LIFF_ID_PUB : C.LIFF_ID_DEV }).then(function () {
+  // v3.53: ?login=1 = the LIFF app in the LINE Login channel (no review), ID in config.js LIFF_ID_LOGIN
+  var login = /[?&]login=1\b/.test(location.search) || /login%3D1/.test(location.search);
+  if (login && !C.LIFF_ID_LOGIN) return fatal('ยังไม่ได้ใส่ LIFF_ID_LOGIN ใน config.js');
+  liff.init({ liffId: login ? C.LIFF_ID_LOGIN : pub ? C.LIFF_ID_PUB : C.LIFF_ID_DEV }).then(function () {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     loading();
     return api('me').then(function (d) {
